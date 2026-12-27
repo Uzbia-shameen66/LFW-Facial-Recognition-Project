@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #101827;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 550px;
+            margin: auto;
+        }
+
+        button, input {
+            margin: 12px;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #9b8acb;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+
+        img {
+            max-width: 100%;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Face Recognition System</h1>
+
+        <p>Inception-ResNet-v1 Model</p>
+
+        <button onclick="checkBackend()">Check Backend</button>
+        <button onclick="enroll()">Enroll My Face</button>
+
+        <hr>
+
+        <h3>Test a Face</h3>
+
+        <input type="file" id="photo" accept="image/*">
+
+        <br>
+
+        <button onclick="recognize()">Recognize Face</button>
+
+        <div id="preview"></div>
+        <div id="result"></div>
+    </div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+async function checkBackend() {
+    const result = document.getElementById("result");
+
+    try {
+        const response = await fetch(API + "/health");
+        const data = await response.json();
+        result.innerText = "Backend: " + data.status;
+    } catch {
+        result.innerText = "Backend is not running";
+    }
+}
+
+async function enroll() {
+    const result = document.getElementById("result");
+    result.innerText = "Enrolling...";
+
+    try {
+        const response = await fetch(API + "/enroll", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+        result.innerText = data.message || data.error;
+    } catch {
+        result.innerText = "Enrollment failed";
+    }
+}
+
+async function recognize() {
+    const file = document.getElementById("photo").files[0];
+    const result = document.getElementById("result");
+    const preview = document.getElementById("preview");
+
+    if (!file) {
+        result.innerText = "Please select an image";
+        return;
+    }
+
+    preview.innerHTML = "";
+    const image = document.createElement("img");
+    image.src = URL.createObjectURL(file);
+    preview.appendChild(image);
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    result.innerText = "Checking face...";
+
+    try {
+        const response = await fetch(API + "/predict/image", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        result.innerText =
+            "Result: " + data.result +
+            (data.similarity !== undefined
+                ? " | Similarity: " + data.similarity
+                : "");
+    } catch {
+        result.innerText = "Recognition failed";
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1736 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDENTIQ | Facial Recognition</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg:#0b1020;
+    --panel:#151f33;
+    --sidebar:#10192c;
+    --text:#edf0fa;
+    --muted:#9aa6c0;
+    --lav:#a99be8;
+    --green:#85d6b1;
+    --red:#f08d9a;
+    --line:rgba(185,196,226,.14);
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    min-height:100vh;
+    background:#080d1b url('starry-night-background.jpg') center/cover fixed;
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+}
+
+/* STAR BACKGROUND */
+
+.starfield {
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:.55;
+    background-image:
+    radial-gradient(1px 1px at 10% 20%,white 98%,transparent),
+    radial-gradient(2px 2px at 30% 70%,#d9d7ff 98%,transparent),
+    radial-gradient(1px 1px at 50% 30%,white 98%,transparent),
+    radial-gradient(1px 1px at 70% 80%,white 98%,transparent),
+    radial-gradient(2px 2px at 90% 15%,#d9d7ff 98%,transparent),
+    radial-gradient(1px 1px at 25% 45%,white 98%,transparent),
+    radial-gradient(1px 1px at 80% 55%,white 98%,transparent);
+    background-size:350px 300px;
+    animation:twinkle 5s infinite alternate;
+}
+
+@keyframes twinkle {
+    from {opacity:.3;}
+    to {opacity:.9;}
+}
+
+.shooting-star {
+    position:fixed;
+    top:10%;
+    left:-20%;
+    width:150px;
+    height:2px;
+    z-index:1;
+    pointer-events:none;
+    opacity:0;
+    background:linear-gradient(90deg,transparent,#b9c7ff,white);
+    box-shadow:0 0 10px #b9c7ff;
+    transform:rotate(-25deg);
+    animation:shoot 8s linear infinite;
+}
+
+.shooting-star.two {
+    top:45%;
+    animation-delay:3s;
+    animation-duration:10s;
+}
+
+.shooting-star.three {
+    top:70%;
+    animation-delay:6s;
+    animation-duration:11s;
+}
+
+@keyframes shoot {
+    0%,70% {
+        transform:translate(-10vw,-5vh) rotate(-25deg);
+        opacity:0;
+    }
+    72% {opacity:1;}
+    82% {
+        transform:translate(130vw,45vh) rotate(-25deg);
+        opacity:0;
+    }
+    100% {opacity:0;}
+}
+
+/* MAIN LAYOUT */
+
+.app {
+    display:flex;
+    min-height:100vh;
+    position:relative;
+    z-index:2;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width:245px;
+    position:fixed;
+    inset:0 auto 0 0;
+    background:rgba(15,24,42,.96);
+    border-right:1px solid var(--line);
+    padding:25px 16px;
+    display:flex;
+    flex-direction:column;
+    z-index:5;
+    transition:.3s;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:5px 10px 35px;
+}
+
+.logo {
+    width:43px;
+    height:43px;
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    color:#10172a;
+    font-size:23px;
+    background:linear-gradient(145deg,#c2b7ff,#8174ca);
+    box-shadow:0 0 20px #a99be855;
+}
+
+.brand-name {
+    font:800 19px Manrope;
+    letter-spacing:2px;
+}
+
+.brand-sub {
+    font-size:9px;
+    color:var(--muted);
+    letter-spacing:1.5px;
+    margin-top:3px;
+}
+
+.nav-label {
+    color:#75819b;
+    font-size:10px;
+    letter-spacing:2px;
+    padding:10px 13px;
+}
+
+.nav {
+    display:grid;
+    gap:7px;
+}
+
+.nav button {
+    border:0;
+    background:transparent;
+    color:#aab5ca;
+    padding:13px;
+    text-align:left;
+    border-radius:11px;
+    font-size:13px;
+    transition:.2s;
+}
+
+.nav button:hover {
+    background:#ffffff0d;
+    color:white;
+    transform:translateX(3px);
+}
+
+.nav button.active {
+    background:#a99be82b;
+    color:#ded7ff;
+    box-shadow:inset 2px 0 var(--lav);
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    padding:10px;
+    color:var(--muted);
+    font-size:11px;
+    border:1px solid var(--line);
+    border-radius:12px;
+}
+
+.dot {
+    display:inline-block;
+    height:8px;
+    width:8px;
+    border-radius:50%;
+    background:#d6b36d;
+    margin-right:7px;
+}
+
+.dot.online {
+    background:var(--green);
+    box-shadow:0 0 9px var(--green);
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left:245px;
+    width:calc(100% - 245px);
+    padding:28px 32px 45px;
+    max-width:1700px;
+}
+
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:28px;
+    gap:15px;
+}
+
+h1 {
+    font:700 26px Manrope;
+    margin:5px 0 0;
+}
+
+h2 {
+    font:700 23px Manrope;
+}
+
+h3 {
+    font:700 15px Manrope;
+    margin:0;
+}
+
+.eyebrow {
+    color:var(--lav);
+    font-size:10px;
+    letter-spacing:2px;
+    font-weight:bold;
+}
+
+.status-pill {
+    border:1px solid var(--line);
+    background:#ffffff0b;
+    padding:10px 14px;
+    border-radius:25px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.avatar {
+    height:37px;
+    width:37px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:#a99be82c;
+    color:#ded7ff;
+}
+
+.top-right {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.mobile-menu {
+    display:none;
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:10px;
+    color:white;
+    border-radius:10px;
+}
+
+.view {
+    display:none;
+    animation:appear .3s ease;
+}
+
+.view.active {
+    display:block;
+}
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(10px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+/* DASHBOARD */
+
+.welcome {
+    background:linear-gradient(120deg,#202b49,#19243c,#292c4b);
+    border:1px solid #a99be844;
+    border-radius:19px;
+    padding:30px;
+    margin-bottom:20px;
+    box-shadow:0 15px 40px #0004;
+    position:relative;
+    overflow:hidden;
+}
+
+.welcome:after {
+    content:"✦";
+    position:absolute;
+    right:9%;
+    top:15%;
+    font-size:90px;
+    color:#c4baff22;
+    animation:float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% {transform:translateY(-12px);}
+}
+
+.welcome h2 {
+    margin:9px 0;
+}
+
+.welcome p {
+    color:#bac5dc;
+    font-size:13px;
+    line-height:1.7;
+    max-width:550px;
+}
+
+.grid {
+    display:grid;
+    gap:16px;
+}
+
+.stats {
+    grid-template-columns:repeat(3,1fr);
+    margin-bottom:20px;
+}
+
+.stat,.card {
+    background:linear-gradient(145deg,#19253b,#121d30);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:21px;
+    box-shadow:0 12px 35px #0003;
+}
+
+.stat {
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.stat-icon {
+    width:43px;
+    height:43px;
+    border-radius:13px;
+    background:#a99be822;
+    color:var(--lav);
+    display:grid;
+    place-items:center;
+    font-size:21px;
+}
+
+.stat strong {
+    display:block;
+    font:700 23px Manrope;
+}
+
+.stat span {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.content-grid {
+    grid-template-columns:1.2fr .8fr;
+}
+
+.quick-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.quick {
+    padding:18px;
+    text-align:left;
+    color:var(--text);
+    background:#ffffff07;
+    border:1px solid var(--line);
+    border-radius:13px;
+    transition:.2s;
+}
+
+.quick:hover {
+    background:#a99be81c;
+    border-color:var(--lav);
+    transform:translateY(-3px);
+}
+
+.quick b {
+    display:block;
+    font-size:13px;
+}
+
+.quick small {
+    display:block;
+    color:var(--muted);
+    margin-top:6px;
+}
+
+.sub {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:6px;
+}
+
+.feature-note {
+    padding:16px;
+    background:#a99be812;
+    border:1px solid #a99be833;
+    border-radius:12px;
+    color:#d0c9f3;
+    font-size:12px;
+    line-height:1.7;
+}
+
+/* SECTIONS */
+
+.section-head {
+    margin-bottom:20px;
+}
+
+.section-head p {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.card-form {
+    max-width:950px;
+}
+
+.field {
+    margin:17px 0;
+}
+
+label {
+    display:block;
+    font-size:12px;
+    color:#c5cee0;
+    margin-bottom:8px;
+}
+
+input[type=file],
+input[type=text],
+input[type=number] {
+    width:100%;
+    padding:13px;
+    color:var(--text);
+    background:#0d1728;
+    border:1px solid #35435f;
+    border-radius:10px;
+    outline:none;
+}
+
+input:focus {
+    border-color:var(--lav);
+    box-shadow:0 0 0 3px #a99be822;
+}
+
+input::file-selector-button {
+    background:#a99be82e;
+    color:#e0d9ff;
+    border:0;
+    padding:8px 12px;
+    border-radius:7px;
+    margin-right:10px;
+}
+
+.btn {
+    background:linear-gradient(110deg,#b7a9f1,#8174ca);
+    color:#10172a;
+    border:0;
+    border-radius:10px;
+    padding:12px 18px;
+    font-weight:bold;
+    font-size:12px;
+    transition:.2s;
+}
+
+.btn:hover {
+    transform:translateY(-2px);
+    filter:brightness(1.1);
+}
+
+.secondary {
+    background:#ffffff0c;
+    border:1px solid var(--line);
+    color:#dce2f1;
+}
+
+.danger {
+    background:#f08d9a22;
+    border:1px solid #f08d9a44;
+    color:#ffb5be;
+}
+
+.btn-row {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+/* IMAGE PREVIEW */
+
+.preview {
+    position:relative;
+    display:inline-block;
+    max-width:100%;
+    margin-top:16px;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.preview img {
+    display:block;
+    max-width:100%;
+    max-height:500px;
+}
+
+.preview canvas {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+
+#cam {
+    width:100%;
+    max-width:720px;
+    border-radius:13px;
+    background:#080d16;
+    margin-top:12px;
+}
+
+/* BEAUTIFUL RESULT CARDS */
+
+.result {
+    margin-top:18px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font-size:12px;
+    color:#c3cde0;
+}
+
+.recognition-card {
+    margin-top:18px;
+    padding:22px;
+    border-radius:16px;
+    background:linear-gradient(145deg,#1c2942,#111b2e);
+    border:1px solid #a99be855;
+    color:#edf0fa;
+    box-shadow:0 10px 30px #0003;
+    animation:appear .35s ease;
+}
+
+.recognition-heading {
+    color:#b9adf1;
+    font-size:10px;
+    letter-spacing:2px;
+    font-weight:bold;
+}
+
+.recognition-person {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin:20px 0;
+}
+
+.recognition-avatar {
+    width:53px;
+    height:53px;
+    flex:none;
+    border-radius:15px;
+    background:#a99be82b;
+    display:grid;
+    place-items:center;
+    color:#cfc5ff;
+    font-size:25px;
+}
+
+.recognition-name {
+    font:700 19px Manrope;
+}
+
+.recognition-success {
+    color:var(--green);
+    font-size:12px;
+    margin-top:6px;
+}
+
+.recognition-unknown {
+    color:#f1b8a0;
+    font-size:12px;
+    margin-top:6px;
+}
+
+.recognition-stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:20px;
+}
+
+.recognition-stat {
+    background:#ffffff08;
+    border:1px solid #ffffff0c;
+    border-radius:12px;
+    padding:14px;
+    min-width:0;
+}
+
+.recognition-stat strong {
+    display:block;
+    font-size:18px;
+    margin-bottom:6px;
+    overflow-wrap:anywhere;
+}
+
+.recognition-stat span {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.recognition-footer {
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    font-size:11px;
+    margin-top:18px;
+    padding-top:13px;
+}
+
+/* GALLERY */
+
+.gallery-list {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    gap:12px;
+    padding:0;
+    list-style:none;
+}
+
+.gallery-list li {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#ffffff08;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    font-size:12px;
+}
+
+.person-avatar {
+    height:35px;
+    width:35px;
+    border-radius:11px;
+    background:#a99be82b;
+    color:#d9d0ff;
+    display:grid;
+    place-items:center;
+    font-weight:bold;
+}
+
+.empty {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.footer-note {
+    text-align:center;
+    color:#8994ac;
+    font-size:10px;
+    margin-top:25px;
+}
+
+.loading {
+    display:inline-block;
+    width:13px;
+    height:13px;
+    border:2px solid #10172a55;
+    border-top-color:#10172a;
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+    margin-right:7px;
+}
+
+@keyframes spin {
+    to {transform:rotate(360deg);}
+}
+
+/* MOBILE */
+
+@media(max-width:900px) {
+    .sidebar {
+        transform:translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform:translateX(0);
+        box-shadow:20px 0 50px #0008;
+    }
+
+    .main {
+        margin-left:0;
+        width:100%;
+        padding:20px;
+    }
+
+    .mobile-menu {
+        display:block;
+    }
+
+    .content-grid {
+        grid-template-columns:1fr;
+    }
+
+    .stats {
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:560px) {
+    .main {padding:15px;}
+    .stats {grid-template-columns:1fr;}
+    .recognition-stats {grid-template-columns:1fr;}
+    .welcome:after {display:none;}
+    h1 {font-size:21px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="starfield"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star two"></div>
+<div class="shooting-star three"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="logo">◎</div>
+        <div>
+            <div class="brand-name">IDENTIQ</div>
+            <div class="brand-sub">FACIAL RECOGNITION</div>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav class="nav">
+        <button class="active" data-view="dashboard">▦ Dashboard</button>
+        <button data-view="image">▧ Image scan</button>
+        <button data-view="video">▷ Video scan</button>
+        <button data-view="webcam">◎ Live webcam</button>
+        <button data-view="enroll">＋ Enrolment</button>
+        <button data-view="gallery">♙ People gallery</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="dot" id="sideDot"></span>
+        <span id="sideStatus">Connecting...</span>
+        <div style="margin-top:7px">Local AI recognition system</div>
+    </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+    <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu" id="menuBtn">☰</button>
+        <div>
+            <div class="eyebrow">INTELLIGENT VISION SYSTEM</div>
+            <h1 id="pageTitle">Dashboard</h1>
+        </div>
+    </div>
+
+    <div class="top-right">
+        <div class="status-pill">
+            <span class="dot" id="topDot"></span>
+            <span id="topStatus">Checking system</span>
+        </div>
+        <div class="avatar">I</div>
+    </div>
+
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="view active" id="dashboard">
+
+    <div class="welcome">
+        <div class="eyebrow">WELCOME TO IDENTIQ</div>
+        <h2>Recognition, made simple.</h2>
+        <p>
+            A smart facial recognition workspace.
+            Scan images, process videos, use your webcam
+            and manage enrolled identities.
+        </p>
+    </div>
+
+    <div class="grid stats">
+
+        <div class="stat">
+            <div class="stat-icon">♙</div>
+            <div>
+                <strong id="peopleCount">—</strong>
+                <span>Enrolled identities</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">◎</div>
+            <div>
+                <strong>AI</strong>
+                <span>Face matching engine</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">✓</div>
+            <div>
+                <strong id="healthValue">…</strong>
+                <span>Backend status</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid content-grid">
+
+        <div class="card">
+            <h3>Quick actions</h3>
+            <p class="sub">Choose a recognition mode</p>
+
+            <div class="quick-grid">
+                <button class="quick" data-go="image">
+                    <b>▧ Scan an image</b>
+                    <small>Upload a photo</small>
+                </button>
+
+                <button class="quick" data-go="video">
+                    <b>▷ Scan a video</b>
+                    <small>Process video frames</small>
+                </button>
+
+                <button class="quick" data-go="webcam">
+                    <b>◎ Live webcam</b>
+                    <small>Recognise in real time</small>
+                </button>
+
+                <button class="quick" data-go="enroll">
+                    <b>＋ Enrol a person</b>
+                    <small>Add photos to gallery</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>System overview</h3>
+            <p class="sub">Your recognition workspace</p>
+
+            <div class="feature-note">
+                IDENTIQ detects faces, creates embeddings
+                and compares them with enrolled identities.
+                Use clear face photos for better matching.
+            </div>
+
+            <br>
+            <button class="btn secondary" data-go="gallery">
+                View gallery
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- IMAGE -->
+
+<section class="view" id="image">
+
+    <div class="section-head">
+        <div class="eyebrow">RECOGNITION MODE 01</div>
+        <h2>Image scan</h2>
+        <p>Upload a photo to identify faces.</p>
+    </div>
+
+    <div class="card card-form">
+
+        <div class="field">
+            <label>Choose an image</label>
+            <input type="file" id="imageFile" accept="image/*">
+        </div>
+
+        <button class="btn" id="runImage">Recognise image</button>
+
+        <div class="preview">
+            <img id="imagePreview" alt="Preview" hidden>
+            <canvas id="imageCanvas"></canvas>
+        </div>
+
+        <div class="result" id="imageResult">
+            Your recognition result will appear here.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- VIDEO -->
+
+<section class="view" id="video">
+
+    <div class="section-head">
+        <div class="eyebrow">RECOGNITION MODE 02</div>
+        <h2>Video scan</h2>
+        <p>Upload and process a video.</p>
+    </div>
+
+    <div class="card card-form">
+
+        <div class="field">
+            <label>Choose a video</label>
+            <input type="file" id="videoFile" accept="video/*">
+        </div>
+
+        <div class="field">
+            <label>Process every Nth frame</label>
+            <input type="number" id="skip" min="1" max="10" value="3">
+        </div>
+
+        <button class="btn" id="runVideo">Process video</button>
+
+        <div class="result" id="videoResult">
+            Your video results will appear here.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- WEBCAM -->
+
+<section class="view" id="webcam">
+
+    <div class="section-head">
+        <div class="eyebrow">RECOGNITION MODE 03</div>
+        <h2>Live webcam</h2>
+        <p>Recognise faces using your camera.</p>
+    </div>
+
+    <div class="card card-form">
+
+        <video id="cam" autoplay playsinline muted></video>
+        <canvas id="camCanvas" hidden></canvas>
+
+        <div class="btn-row">
+            <button class="btn" id="startCam">Start camera</button>
+            <button class="btn danger" id="stopCam">Stop camera</button>
+        </div>
+
+        <div class="result" id="camResult">
+            Camera is stopped.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ENROLMENT -->
+
+<section class="view" id="enroll">
+
+    <div class="section-head">
+        <div class="eyebrow">GALLERY MANAGEMENT</div>
+        <h2>Enrol a person</h2>
+        <p>Add a person's name and face photos.</p>
+    </div>
+
+    <div class="card card-form">
+
+        <div class="field">
+            <label>Person's name</label>
+            <input type="text" id="personName" placeholder="Enter person's name">
+        </div>
+
+        <div class="field">
+            <label>Select face photos</label>
+            <input type="file" id="enrollFiles" accept="image/*" multiple>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" id="enrollBtn">Enrol person</button>
+            <button class="btn secondary" id="refreshGallery">Refresh gallery</button>
+        </div>
+
+        <div class="result" id="enrollResult">
+            Enrolment messages will appear here.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- GALLERY -->
+
+<section class="view" id="gallery">
+
+    <div class="section-head">
+        <div class="eyebrow">GALLERY MANAGEMENT</div>
+        <h2>People gallery</h2>
+        <p>Identities enrolled in your system.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h3>Enrolled identities</h3>
+            <button class="btn secondary" id="galleryRefreshTop">
+                Refresh
+            </button>
+        </div>
+
+        <div class="sub" id="gallerySub">Loading gallery...</div>
+        <ul class="gallery-list" id="galleryList"></ul>
+    </div>
+
+</section>
+
+<div class="footer-note">
+    IDENTIQ · Local facial recognition workspace
+</div>
+
+</main>
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000";
+
+let camStream = null;
+let camTimer = null;
+let camBusy = false;
+
+const titles = {
+    dashboard:"Dashboard",
+    image:"Image scan",
+    video:"Video scan",
+    webcam:"Live webcam",
+    enroll:"Enrolment",
+    gallery:"People gallery"
+};
+
+/* NAVIGATION */
+
+function go(view) {
+
+    if (!titles[view]) return;
+
+    document.querySelectorAll(".view").forEach(section => {
+        section.classList.toggle("active",section.id === view);
+    });
+
+    document.querySelectorAll(".nav button").forEach(button => {
+        button.classList.toggle("active",button.dataset.view === view);
+    });
+
+    document.getElementById("pageTitle").textContent = titles[view];
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    if (view === "gallery") loadGallery();
+}
+
+document.querySelectorAll(".nav button").forEach(button => {
+    button.addEventListener("click",() => go(button.dataset.view));
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click",() => go(button.dataset.go));
+});
+
+document.getElementById("menuBtn").addEventListener("click",() => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+/* STATUS */
+
+function showStatus(message,success=false) {
+
+    document.getElementById("topStatus").textContent = message;
+
+    document.getElementById("sideStatus").textContent =
+        success ? "Backend connected" : "Backend unavailable";
+
+    document.getElementById("healthValue").textContent =
+        success ? "Online" : "Offline";
+
+    document.getElementById("topDot").className =
+        success ? "dot online" : "dot";
+
+    document.getElementById("sideDot").className =
+        success ? "dot online" : "dot";
+}
+
+async function apiHealth() {
+
+    try {
+
+        const response = await fetch(API + "/health");
+
+        if (!response.ok) throw new Error("Backend error");
+
+        const data = await response.json();
+
+        showStatus(
+            "Backend connected · " + (data.device || "Ready"),
+            true
+        );
+
+        await loadGallery();
+
+    } catch(error) {
+
+        showStatus("Backend unavailable");
+        console.error(error);
+
+    }
+}
+
+/* API FILE UPLOAD */
+
+async function postFile(url,file,extra={}) {
+
+    const form = new FormData();
+
+    form.append("file",file);
+
+    Object.entries(extra).forEach(([key,value]) => {
+        form.append(key,value);
+    });
+
+    const response = await fetch(API + url,{
+        method:"POST",
+        body:form
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || "Request failed.");
+    }
+
+    return data;
+}
+
+/* BUTTON LOADING */
+
+function setBusy(button,busy,label) {
+
+    if (busy) {
+
+        button.dataset.oldText = button.textContent;
+        button.innerHTML = '<span class="loading"></span>' + label;
+        button.disabled = true;
+
+    } else {
+
+        button.textContent = button.dataset.oldText || label;
+        button.disabled = false;
+
+    }
+}
+
+/* RECOGNITION RESULT CARD */
+
+function showRecognition(data,element) {
+
+    const faces = data.faces || [];
+
+    element.innerHTML = "";
+
+    if (faces.length === 0) {
+
+        const message = document.createElement("div");
+        message.className = "recognition-card";
+        message.textContent = "No faces detected in this image.";
+        element.appendChild(message);
+
+        return;
+    }
+
+    faces.forEach(face => {
+
+        const card = document.createElement("div");
+        card.className = "recognition-card";
+
+        const heading = document.createElement("div");
+        heading.className = "recognition-heading";
+        heading.textContent = "RECOGNITION RESULT";
+
+        const person = document.createElement("div");
+        person.className = "recognition-person";
+
+        const avatar = document.createElement("div");
+        avatar.className = "recognition-avatar";
+        avatar.textContent = "◎";
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+        name.className = "recognition-name";
+        name.textContent = face.name || "Unknown";
+
+        const status = document.createElement("div");
+
+        const known = face.name && face.name !== "Unknown";
+
+        status.className = known
+            ? "recognition-success"
+            : "recognition-unknown";
+
+        status.textContent = known
+            ? "Identity successfully matched"
+            : "Unknown person";
+
+        details.append(name,status);
+        person.append(avatar,details);
+
+        const stats = document.createElement("div");
+        stats.className = "recognition-stats";
+
+        function addStat(label,value) {
+
+            const box = document.createElement("div");
+            box.className = "recognition-stat";
+
+            const strong = document.createElement("strong");
+            strong.textContent = value;
+
+            const small = document.createElement("span");
+            small.textContent = label;
+
+            box.append(strong,small);
+            stats.appendChild(box);
+        }
+
+        addStat(
+            "Match distance",
+            typeof face.distance === "number"
+                ? face.distance.toFixed(4)
+                : "N/A"
+        );
+
+        addStat(
+            "Processing time",
+            typeof data.latency_ms === "number"
+                ? data.latency_ms.toFixed(2) + " ms"
+                : "N/A"
+        );
+
+        addStat(
+            "FPS",
+            typeof data.fps === "number"
+                ? data.fps.toFixed(2)
+                : "N/A"
+        );
+
+        const footer = document.createElement("div");
+        footer.className = "recognition-footer";
+
+        footer.textContent =
+            "Face detected · Location: " +
+            (face.box ? face.box.join(", ") : "Unavailable");
+
+        card.append(heading,person,stats,footer);
+        element.appendChild(card);
+
+    });
+}
+
+/* FACE BOXES */
+
+function drawBoxes(canvas,image,faces) {
+
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.lineWidth = Math.max(2,canvas.width/300);
+    ctx.font = "bold " + Math.max(16,canvas.width/35) + "px Arial";
+
+    (faces || []).forEach(face => {
+
+        if (!face.box) return;
+
+        const [x,y,w,h] = face.box;
+
+        ctx.strokeStyle = "#a99be8";
+        ctx.fillStyle = "#a99be8";
+        ctx.shadowColor = "#a99be8";
+        ctx.shadowBlur = 8;
+
+        ctx.strokeRect(x,y,w,h);
+
+        ctx.shadowBlur = 0;
+
+        const distance =
+            typeof face.distance === "number"
+            ? " (" + face.distance.toFixed(2) + ")"
+            : "";
+
+        ctx.fillText(
+            (face.name || "Unknown") + distance,
+            x,
+            Math.max(20,y-7)
+        );
+    });
+}
+
+/* IMAGE PREVIEW */
+
+document.getElementById("imageFile").addEventListener("change",event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const preview = document.getElementById("imagePreview");
+
+    preview.hidden = false;
+
+    preview.onload = () => {
+        document.getElementById("imageCanvas").width = preview.naturalWidth;
+        document.getElementById("imageCanvas").height = preview.naturalHeight;
+    };
+
+    preview.src = URL.createObjectURL(file);
+});
+
+/* IMAGE RECOGNITION */
+
+document.getElementById("runImage").addEventListener("click",async() => {
+
+    const button = document.getElementById("runImage");
+    const file = document.getElementById("imageFile").files[0];
+    const result = document.getElementById("imageResult");
+
+    try {
+
+        if (!file) throw new Error("Please choose an image first.");
+
+        setBusy(button,true,"Scanning image...");
+
+        result.textContent = "Processing image...";
+
+        const data = await postFile("/predict/image",file);
+
+        const preview = document.getElementById("imagePreview");
+
+        if (!preview.hidden && preview.complete) {
+            drawBoxes(
+                document.getElementById("imageCanvas"),
+                preview,
+                data.faces
+            );
+        }
+
+        showRecognition(data,result);
+
+    } catch(error) {
+
+        result.textContent = error.message;
+
+    } finally {
+
+        setBusy(button,false,"Recognise image");
+
+    }
+});
+
+/* VIDEO RECOGNITION */
+
+document.getElementById("runVideo").addEventListener("click",async() => {
+
+    const button = document.getElementById("runVideo");
+    const file = document.getElementById("videoFile").files[0];
+    const result = document.getElementById("videoResult");
+
+    try {
+
+        if (!file) throw new Error("Please choose a video first.");
+
+        const skip = Math.min(
+            10,
+            Math.max(1,Number(document.getElementById("skip").value) || 3)
+        );
+
+        setBusy(button,true,"Processing video...");
+
+        result.textContent = "Processing video. Please wait...";
+
+        const data = await postFile(
+            "/predict/video",
+            file,
+            {frame_skip:skip}
+        );
+
+        if (data.frames && Array.isArray(data.frames)) {
+
+            showRecognition({
+                faces:data.frames.flatMap(frame => frame.faces || []),
+                latency_ms:data.latency_ms,
+                fps:data.fps
+            },result);
+
+        } else if (Array.isArray(data.faces)) {
+
+            showRecognition(data,result);
+
+        } else {
+
+            result.textContent = JSON.stringify(data,null,2);
+
+        }
+
+    } catch(error) {
+
+        result.textContent = error.message;
+
+    } finally {
+
+        setBusy(button,false,"Process video");
+
+    }
+});
+
+/* WEBCAM */
+
+document.getElementById("startCam").addEventListener("click", async () => {
+
+    const result = document.getElementById("camResult");
+
+    try {
+        if (camStream) return;
+
+        camStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                frameRate: { ideal: 20, max: 30 },
+                facingMode: "user"
+            }
+        });
+
+        const video = document.getElementById("cam");
+        video.srcObject = camStream;
+        video.playsInline = true;
+
+        await video.play();
+
+        await new Promise(resolve => {
+            if (video.videoWidth > 0) {
+                resolve();
+            } else {
+                video.onloadedmetadata = resolve;
+            }
+        });
+
+        const track = camStream.getVideoTracks()[0];
+        const supported = navigator.mediaDevices.getSupportedConstraints();
+        const cameraSettings = {};
+
+        if (supported.focusMode) {
+            cameraSettings.focusMode = "continuous";
+        }
+
+        if (supported.exposureMode) {
+            cameraSettings.exposureMode = "continuous";
+        }
+
+        if (Object.keys(cameraSettings).length > 0) {
+            try {
+                await track.applyConstraints({
+                    advanced: [cameraSettings]
+                });
+            } catch (e) {
+                console.log("Camera settings not supported.");
+            }
+        }
+
+        result.textContent = "Camera running. Looking for faces...";
+
+        camTimer = setInterval(async () => {
+
+            if (camBusy || video.readyState < 2) return;
+
+            camBusy = true;
+
+            try {
+                const canvas = document.getElementById("camCanvas");
+
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+
+                const ctx = canvas.getContext("2d");
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                const blob = await new Promise(resolve => {
+                    canvas.toBlob(resolve, "image/jpeg", 1.0);
+                });
+
+                if (!blob) {
+                    throw new Error("Could not capture webcam frame.");
+                }
+
+                const file = new File(
+                    [blob],
+                    "webcam.jpg",
+                    { type: "image/jpeg" }
+                );
+
+                const data = await postFile("/predict/image", file);
+                showRecognition(data, result);
+
+            } catch (error) {
+                result.textContent = error.message;
+            } finally {
+                camBusy = false;
+            }
+
+        }, 800);
+
+    } catch (error) {
+        result.textContent = "Camera error: " + error.message;
+        camStream = null;
+    }
+
+});
+
+/* STOP CAMERA */
+
+function stopCam() {
+
+    if (camTimer) {
+        clearInterval(camTimer);
+        camTimer = null;
+    }
+
+    if (camStream) {
+        camStream.getTracks().forEach(track => track.stop());
+        camStream = null;
+    }
+
+    document.getElementById("cam").srcObject = null;
+    document.getElementById("camResult").textContent = "Camera stopped.";
+}
+
+document.getElementById("stopCam").addEventListener("click",stopCam);
+
+window.addEventListener("beforeunload",stopCam);
+
+/* ENROL PERSON */
+
+document.getElementById("enrollBtn").addEventListener("click",async() => {
+
+    const button = document.getElementById("enrollBtn");
+    const result = document.getElementById("enrollResult");
+
+    try {
+
+        const name = document.getElementById("personName").value.trim();
+        const files = document.getElementById("enrollFiles").files;
+
+        if (!name) throw new Error("Enter a person's name.");
+        if (!files.length) throw new Error("Choose at least one image.");
+
+        setBusy(button,true,"Enrolling...");
+
+        result.textContent = "Enrolling person...";
+
+        const form = new FormData();
+
+        form.append("name",name);
+
+        for (const file of files) {
+            form.append("files",file);
+        }
+
+        const response = await fetch(API + "/enroll",{
+            method:"POST",
+            body:form
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Enrolment failed.");
+        }
+
+        result.textContent = JSON.stringify(data,null,2);
+
+        await loadGallery();
+
+    } catch(error) {
+
+        result.textContent = error.message;
+
+    } finally {
+
+        setBusy(button,false,"Enrol person");
+
+    }
+});
+
+/* GALLERY */
+
+async function loadGallery() {
+
+    const list = document.getElementById("galleryList");
+    const sub = document.getElementById("gallerySub");
+
+    try {
+
+        const response = await fetch(API + "/gallery");
+
+        if (!response.ok) throw new Error("Could not load gallery.");
+
+        const data = await response.json();
+        const people = data.people || [];
+
+        document.getElementById("peopleCount").textContent = people.length;
+
+        sub.textContent =
+            people.length + " enrolled " +
+            (people.length === 1 ? "identity" : "identities");
+
+        list.innerHTML = "";
+
+        if (!people.length) {
+
+            const empty = document.createElement("li");
+            empty.className = "empty";
+            empty.textContent = "No people enrolled yet.";
+
+            list.appendChild(empty);
+            return;
+        }
+
+        people.forEach(person => {
+
+            const item = document.createElement("li");
+
+            const avatar = document.createElement("span");
+            avatar.className = "person-avatar";
+            avatar.textContent =
+                String(person).trim().charAt(0).toUpperCase() || "?";
+
+            const name = document.createElement("span");
+            name.textContent = person;
+
+            item.append(avatar,name);
+            list.appendChild(item);
+
+        });
+
+    } catch(error) {
+
+        sub.textContent = "Gallery could not be loaded";
+
+        list.innerHTML = "";
+
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Check that the backend is running.";
+
+        list.appendChild(empty);
+
+        console.error(error);
+
+    }
+}
+
+/* REFRESH GALLERY */
+
+document.getElementById("refreshGallery").addEventListener(
+    "click",
+    loadGallery
+);
+
+document.getElementById("galleryRefreshTop").addEventListener(
+    "click",
+    loadGallery
+);
+
+/* START */
+
+apiHealth();
+
+</script>
+</body>
+</html>
